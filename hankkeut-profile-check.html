@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한끗 × SNS 프로필 자가진단</title>
+  <style>
+    :root {
+      --pink-50: #fff0f4;
+      --pink-100: #ffd6e3;
+      --pink-300: #f4a3bf;
+      --pink-500: #e06b97;
+      --pink-600: #c95580;
+      --navy-800: #1a2340;
+      --navy-700: #243058;
+      --navy-400: #4a5a96;
+      --navy-200: #8a9bc4;
+      --gray-100: #f5f5f5;
+      --gray-200: #e8e8e8;
+      --gray-400: #aaaaaa;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+      background: #fafafa;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem 3rem;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .header { text-align: center; margin-bottom: 2rem; }
+
+    .badge {
+      display: inline-block;
+      background: var(--pink-100);
+      color: var(--pink-500);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--navy-800);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--navy-400);
+      line-height: 1.7;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s;
+      user-select: none;
+    }
+
+    .check-item:hover { border-color: var(--pink-300); background: var(--pink-50); }
+    .check-item.checked { border-color: var(--pink-500); background: var(--pink-50); }
+
+    .check-box {
+      width: 22px; height: 22px; min-width: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--navy-200);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+      transition: background 0.15s, border-color 0.15s;
+      background: transparent;
+    }
+
+    .check-item.checked .check-box { background: var(--pink-500); border-color: var(--pink-500); }
+
+    .check-mark { width: 10px; height: 7px; opacity: 0; transition: opacity 0.15s; }
+    .check-item.checked .check-mark { opacity: 1; }
+
+    .item-num {
+      font-size: 11px; font-weight: 600; color: var(--pink-500);
+      letter-spacing: 0.05em; display: block; margin-bottom: 3px;
+    }
+
+    .item-text {
+      font-size: 15px; color: var(--navy-800); line-height: 1.5; font-weight: 400;
+    }
+
+    .cta-btn {
+      width: 100%; padding: 15px;
+      border-radius: 14px;
+      border: none; background: var(--navy-800); color: var(--white);
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      transition: background 0.18s, transform 0.12s; letter-spacing: 0.02em;
+    }
+    .cta-btn:hover { background: var(--navy-700); }
+    .cta-btn:active { transform: scale(0.98); }
+
+    .result-card {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .result-card.visible { display: block; }
+
+    .result-score-label { font-size: 13px; color: var(--navy-400); margin-bottom: 6px; letter-spacing: 0.03em; }
+    .result-score-num { font-size: 56px; font-weight: 700; color: var(--navy-800); line-height: 1.1; margin-bottom: 4px; }
+    .result-score-suffix { font-size: 24px; color: var(--navy-400); }
+
+    .result-tier {
+      display: inline-block; margin: 14px 0 12px;
+      padding: 6px 20px; border-radius: 20px;
+      font-size: 14px; font-weight: 600;
+    }
+    .tier-low { background: #fff0f4; color: #c0547d; }
+    .tier-mid { background: #fff7e6; color: #b8720e; }
+    .tier-high { background: #eef7ee; color: #2e7d32; }
+
+    .result-desc {
+      font-size: 14px; color: var(--navy-400);
+      line-height: 2; max-width: 360px; margin: 0 auto;
+    }
+
+    .divider { border: none; border-top: 1px solid var(--gray-200); margin: 1.5rem 0; }
+
+    .follow-label { font-size: 15px; color: var(--navy-800); margin-bottom: 4px; font-weight: 600; line-height: 1.7; }
+    .follow-sub { font-size: 13px; color: var(--navy-400); margin-bottom: 18px; }
+
+    .follow-btn {
+      display: inline-block; padding: 13px 32px;
+      border-radius: 14px;
+      background: var(--pink-500); color: var(--white);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      border: none; text-decoration: none;
+      transition: background 0.18s, transform 0.12s; letter-spacing: 0.02em;
+    }
+    .follow-btn:hover { background: var(--pink-600); }
+    .follow-btn:active { transform: scale(0.98); }
+
+    .retry-btn {
+      background: none; border: 1px solid var(--gray-200);
+      color: var(--navy-400); font-size: 13px; padding: 10px 22px;
+      border-radius: 10px; cursor: pointer;
+      margin-top: 14px; display: inline-block; transition: background 0.15s;
+    }
+    .retry-btn:hover { background: var(--gray-100); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <div class="badge">한끗 × 프로필 진단</div>
+      <p class="title">내 SNS 프로필,<br>팔로우할 이유가 보일까?</p>
+      <p class="subtitle">7가지 항목으로<br>지금 내 프로필을 같이 점검해봐요!</p>
+    </div>
+
+    <div id="checklist-section">
+      <div class="checklist" id="checklist"></div>
+      <button class="cta-btn" onclick="showResult()">결과 확인하기</button>
+    </div>
+
+    <div class="result-card" id="result-card">
+      <p class="result-score-label">당신의 프로필 점수는</p>
+      <div>
+        <span class="result-score-num" id="result-num">0</span>
+        <span class="result-score-suffix">점</span>
+      </div>
+      <div class="result-tier" id="result-tier"></div>
+      <p class="result-desc" id="result-desc"></p>
+
+      <hr class="divider">
+
+      <p class="follow-label">혼자 보기 막막하다면 무료로 같이 봐드릴게요 :)</p>
+      <p class="follow-sub">DM으로 "진단"만 보내주세요.</p>
+      <a class="follow-btn" href="https://www.threads.com/@profile_mate?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener">한끗 무료 피드백 받아보기 →</a>
+      <br>
+      <button class="retry-btn" onclick="resetQuiz()">다시 진단하기</button>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      "프로필 첫 줄에 누구를 돕는지 보인다",
+      "프로필에 무엇을 주는지 보인다",
+      "처음 보는 사람도 뭐 하는 계정인지 바로 이해된다",
+      "내 경험/스토리/권위가 한 줄 안에 보인다",
+      "팔로우해야 할 이유가 느껴진다",
+      "프로필 문장이 추상적이지 않고 직관적이다",
+      "링크나 CTA가 자연스럽게 연결된다"
+    ];
+
+    const PTS = Math.round(100 / items.length);
+    let checked = new Array(items.length).fill(false);
+
+    function render() {
+      const list = document.getElementById('checklist');
+      list.innerHTML = '';
+      items.forEach((text, i) => {
+        const div = document.createElement('div');
+        div.className = 'check-item' + (checked[i] ? ' checked' : '');
+        div.onclick = () => toggle(i);
+        div.innerHTML = `
+          <div class="check-box">
+            <svg class="check-mark" viewBox="0 0 10 7" fill="none">
+              <path d="M1 3.5L3.8 6L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="item-num">CHECK ${String(i+1).padStart(2,'0')}</span>
+            <span class="item-text">${text}</span>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function toggle(i) { checked[i] = !checked[i]; render(); }
+    function getScore() { return checked.filter(Boolean).length * PTS; }
+
+    function getTier(score) {
+      if (score <= 40) return {
+        label: '흐린 프로필',
+        cls: 'tier-low',
+        lines: [
+          '지금은 프로필이 조금 흐리게 보일 수 있어요.',
+          '누구를 위한 계정인지,',
+          '여기서 무엇을 얻을 수 있는지만 더 선명해져도',
+          '팔로우할 이유가 훨씬 더 또렷해질 거예요.'
+        ]
+      };
+      if (score <= 70) return {
+        label: '애매하게 괜찮은 프로필',
+        cls: 'tier-mid',
+        lines: [
+          '이미 방향은 잘 잡혀 있어요.',
+          '이제는 한 끗만 더 다듬어서',
+          '처음 보는 사람도 바로 이해할 수 있게 만들면 좋아요.'
+        ]
+      };
+      return {
+        label: '팔로워가 붙을 준비 완료',
+        cls: 'tier-high',
+        lines: [
+          '좋아요!',
+          '프로필이 이미 잘 정리되어 있어서',
+          '처음 보는 사람도 이해하기 쉬운 상태예요.',
+          '이제는 한 끗 더 다듬어서 더 강하게 만들 차례입니다.'
+        ]
+      };
+    }
+
+    function showResult() {
+      const score = getScore();
+      const tier = getTier(score);
+      document.getElementById('result-num').textContent = score;
+      const tierEl = document.getElementById('result-tier');
+      tierEl.textContent = tier.label;
+      tierEl.className = 'result-tier ' + tier.cls;
+      document.getElementById('result-desc').innerHTML = tier.lines.join('<br>');
+      document.getElementById('checklist-section').style.display = 'none';
+      const rc = document.getElementById('result-card');
+      rc.classList.add('visible');
+      rc.style.display = 'block';
+    }
+
+    function resetQuiz() {
+      checked = new Array(items.length).fill(false);
+      document.getElementById('checklist-section').style.display = '';
+      const rc = document.getElementById('result-card');
+      rc.classList.remove('visible');
+      rc.style.display = 'none';
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
